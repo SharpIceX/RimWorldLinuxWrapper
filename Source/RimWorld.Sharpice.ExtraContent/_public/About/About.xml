@@ -11,10 +11,12 @@
 		<li>
 			<packageId>vanillaracesexpanded.saurid</packageId>
 			<displayName>Vanilla Races Expanded - Saurid</displayName>
+			<steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2880990495</steamWorkshopUrl>
 		</li>
 		<li>
 			<packageId>Nesi.RimValiFFARW</packageId>
 			<displayName>RimVali: Far From Avalon</displayName>
+			<steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2936412543</steamWorkshopUrl>
 		</li>
 	</modDependencies>
 	<loadAfter>
