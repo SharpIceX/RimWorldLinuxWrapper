@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+	<name>Improved Quit</name>
+	<author>SharpIce</author>
+	<packageId>SharpIce.ImprovedQuit</packageId>
+	<description>针对 Waylith 引擎的窗体退出优化</description>
+	<supportedVersions>
+		<li>1.7</li>
+	</supportedVersions>
+	<modDependencies>
+		<li>
+			<displayName>Harmony</displayName>
+			<packageId>brrainz.harmony</packageId>
+			<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+		</li>
+	</modDependencies>
+	<loadAfter>
+		<li>brrainz.harmony</li>
+	</loadAfter>
+	<loadBefore>
+		<li>ludeon.rimworld</li>
+	</loadBefore>
+</ModMetaData>
