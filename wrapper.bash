@@ -107,7 +107,7 @@ BWRAP_ARGS=(
     # 环境变量
     --setenv XDG_RUNTIME_DIR "$RUNTIME_DIR"
     # # 使用系统库
-    --setenv LD_PRELOAD "/usr/lib/libz.so /usr/lib/libfreetype.so"
+    --setenv LD_PRELOAD "/usr/lib/libz.so.1:/usr/lib/libfreetype.so.6"
 
     # 工作目录
     --chdir "$STEAM_DIR/steamapps/common/RimWorld"
