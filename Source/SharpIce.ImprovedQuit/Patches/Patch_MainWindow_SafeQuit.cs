@@ -61,112 +61,129 @@ public static class MainWindowHandler_OnCloseRequested_SafeQuit
 		}
 
 		pendingCloseConfirm = true;
-		Find.WindowStack.Add(
-			Dialog_MessageBox.CreateConfirmation(
-				text: "是否退出游戏？",
-				title: null,
-				destructive: true,
-				layer: WindowLayer.Super,
-				confirmedAct: HandleCloseRequest,
-				cancelAct: () =>
-				{
-					pendingCloseConfirm = false;
-				}
-			)
-		);
+		HandleCloseRequest();
 
 		return false;
 	}
 
 	private static void HandleCloseRequest()
 	{
-		// 非进入存档状态
-		if (Current.ProgramState != ProgramState.Playing)
+		// 处于游戏存档中
+		if (Current.ProgramState == ProgramState.Playing && Current.Game != null)
 		{
-			Root.Shutdown();
-			return;
-		}
-
-		// 游戏内特殊操作
-		if (GameDataSaveLoader.SavingIsTemporarilyDisabled)
-		{
-			Find.WindowStack.Add(
-				Dialog_MessageBox.CreateConfirmation(
-					text: "当前游戏正在执行特殊操作，无法保存游戏，是否不保存退出？",
-					title: null,
-					destructive: true,
-					layer: WindowLayer.Super,
-					confirmedAct: Root.Shutdown,
-					cancelAct: () =>
-					{
-						pendingCloseConfirm = false;
-					}
-				)
-			);
-			return;
-		}
-
-		// 硬核模式
-		var gameInfo = Current.Game.Info;
-		if (gameInfo.permadeathMode)
-		{
-			LongEventHandler.QueueLongEvent(
-				action: SaveAndQuitPermadeath,
-				textKey: "SavingLongEvent",
-				showExtraUIInfo: false,
-				exceptionHandler: null,
-				doAsynchronously: false
-			);
-			return;
-
-			void SaveAndQuitPermadeath()
+			// 游戏内特殊操作
+			if (GameDataSaveLoader.SavingIsTemporarilyDisabled)
 			{
-				try
-				{
-					GameDataSaveLoader.SaveGame(gameInfo.permadeathModeUniqueName);
-				}
-				catch (Exception e)
-				{
-					pendingCloseConfirm = false;
+				Find.WindowStack.Add(
+					Dialog_MessageBox.CreateConfirmation(
+						text: "当前游戏正在执行特殊操作，无法保存游戏，是否不保存退出？",
+						title: null,
+						destructive: true,
+						layer: WindowLayer.Super,
+						confirmedAct: Root.Shutdown,
+						cancelAct: () =>
+						{
+							pendingCloseConfirm = false;
+						}
+					)
+				);
+				return;
+			}
 
-					Log.Error(e.ToString());
+			// 硬核模式
+			var gameInfo = Current.Game.Info;
+			if (gameInfo.permadeathMode)
+			{
+				LongEventHandler.QueueLongEvent(
+					action: SaveAndQuitPermadeath,
+					textKey: "SavingLongEvent",
+					showExtraUIInfo: false,
+					exceptionHandler: null,
+					doAsynchronously: false
+				);
+				return;
+			}
 
-					LongEventHandler.ExecuteWhenFinished(() =>
-					{
-						Messages.Message(
-							"硬核模式退出前存档失败，已取消退出。",
-							MessageTypeDefOf.RejectInput,
-							historical: false
-						);
-					});
-
-					return;
-				}
-
-				LongEventHandler.ExecuteWhenFinished(Root.Shutdown);
+			// 普通模式且有未保存的进度
+			if (GameDataSaveLoader.CurrentGameStateIsValuable)
+			{
+				Find.WindowStack.Add(
+					Dialog_MessageBox.CreateConfirmation(
+						text: "ConfirmQuit".Translate(),
+						title: null,
+						destructive: true,
+						layer: WindowLayer.Super,
+						confirmedAct: Root.Shutdown,
+						cancelAct: () =>
+						{
+							pendingCloseConfirm = false;
+						}
+					)
+				);
+				return;
 			}
 		}
 
-		// 普通模式
-		if (GameDataSaveLoader.CurrentGameStateIsValuable)
+		// 兜底
+		Find.WindowStack.Add(
+			Dialog_MessageBox.CreateConfirmation(
+				text: "是否退出游戏？",
+				title: null,
+				destructive: true,
+				layer: WindowLayer.Super,
+				confirmedAct: Root.Shutdown,
+				cancelAct: () =>
+				{
+					pendingCloseConfirm = false;
+				}
+			)
+		);
+	}
+
+	/// <summary>
+	/// 在硬核模式下保存当前存档并在完成后关闭游戏。
+	/// 若保存失败，会重置退出确认状态、记录错误日志并提示玩家取消退出。
+	/// </summary>
+	private static void SaveAndQuitPermadeath()
+	{
+		var gameInfo = Current.Game?.Info;
+		if (gameInfo == null || string.IsNullOrEmpty(gameInfo.permadeathModeUniqueName))
 		{
-			Find.WindowStack.Add(
-				Dialog_MessageBox.CreateConfirmation(
-					text: "ConfirmQuit".Translate(),
-					title: null,
-					destructive: true,
-					layer: WindowLayer.Super,
-					confirmedAct: Root.Shutdown,
-					cancelAct: () =>
-					{
-						pendingCloseConfirm = false;
-					}
-				)
-			);
+			pendingCloseConfirm = false;
+			Log.Error("硬核模式存档失败：无法获取有效的存档名称。");
+			LongEventHandler.ExecuteWhenFinished(() =>
+			{
+				Messages.Message(
+					"硬核模式退出前存档失败，已取消退出。",
+					MessageTypeDefOf.RejectInput,
+					historical: false
+				);
+			});
+			return;
+		}
+
+		try
+		{
+			GameDataSaveLoader.SaveGame(gameInfo.permadeathModeUniqueName);
+		}
+		catch (Exception e)
+		{
+			pendingCloseConfirm = false;
+
+			Log.Error(e.ToString());
+
+			LongEventHandler.ExecuteWhenFinished(() =>
+			{
+				Messages.Message(
+					"硬核模式退出前存档失败，已取消退出。",
+					MessageTypeDefOf.RejectInput,
+					historical: false
+				);
+			});
 
 			return;
 		}
 
-		Root.Shutdown();
+		LongEventHandler.ExecuteWhenFinished(Root.Shutdown);
 	}
 }
