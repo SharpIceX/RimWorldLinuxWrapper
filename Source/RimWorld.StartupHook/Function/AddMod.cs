@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using HarmonyLib;
+using RimWorld.StartupHook.Attributes;
 using Verse;
 
 namespace RimWorld.StartupHook.Function;

@@ -3,6 +3,8 @@ using LudeonTK;
 using Verse;
 using Verse.AI;
 
+namespace RimWorld.Sharpice.ExtraContent.Tools.DevTools;
+
 public static class ThreatPrinterTool
 {
 	[DebugAction(

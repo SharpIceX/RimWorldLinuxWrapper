@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using RimWorld.StartupHook.Attributes;
 using Verse;
 
 namespace RimWorld.StartupHook.Patches;

@@ -5,11 +5,13 @@ using UnityEngine;
 using Verse;
 using Verse.AI;
 
+namespace RimWorld.Sharpice.ExtraContent.Tools;
+
 /// <summary>
 /// <para>基于 <see href="https://github.com/rw-mod/Pick-Up-at-Home/blob/main/Source/Pick%20Up%20at%20Home/FloatMenuOptionProvider_PickUpItemAtHome.cs"/> 的代码改进而来。</para>
 /// <para>Pick-Up-at-Home 项目使用 MIT 许可。</para>
 /// </summary>
-public class FloatMenuOptionProvider_PickUpItemAtHome : FloatMenuOptionProvider
+public class PickUpAtHome : FloatMenuOptionProvider
 {
 	protected override bool Drafted => true;
 	protected override bool Undrafted => true;
