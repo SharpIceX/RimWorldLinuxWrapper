@@ -28,8 +28,6 @@ public static class AddMod
 
 	private static void PostfixRebuildModList()
 	{
-		AddAndActivate("SharpIce.ImprovedQuit");
-
 		AddAndActivate("RimWorld.Sharpice.ExtraContent");
 		AddAndActivate("RimWorld.Sharpice.FixMod");
 	}
