@@ -2,13 +2,12 @@ using System;
 using System.IO;
 using System.Reflection;
 using HarmonyLib;
-using RimWorld.StartupHook.Attributes;
 using Verse;
 
 namespace RimWorld.StartupHook.Function;
 
-[RimWorldWrapperPatch]
-public static class AddMod
+[HarmonyPatch(typeof(ModLister), nameof(ModLister.RebuildModList))]
+internal static class AddMod
 {
 	private static readonly string BaseDir = Path.GetDirectoryName(typeof(AddMod).Assembly.Location)!;
 
@@ -19,14 +18,8 @@ public static class AddMod
 				typeof(ModLister).GetMethod("TryAddMod", BindingFlags.NonPublic | BindingFlags.Static)!
 			);
 
-	public static void Initialize()
-	{
-		var harmony = new Harmony("RimWorldWrapper.AddFixMod");
-
-		harmony.Patch(((Action)ModLister.RebuildModList).Method, postfix: new HarmonyMethod(PostfixRebuildModList));
-	}
-
-	private static void PostfixRebuildModList()
+	[HarmonyPostfix]
+	internal static void Postfix()
 	{
 		AddAndActivate("RimWorld.Sharpice.ExtraContent");
 		AddAndActivate("RimWorld.Sharpice.FixMod");
